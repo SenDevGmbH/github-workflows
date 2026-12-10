@@ -86,7 +86,7 @@ Task("Pack")
             Configuration = configuration,
             NoBuild = true,
             NoRestore = true,
-            OutputDirectory = artifactsDir,
+            OutputDirectory = GetArtifactsDir(version),
             MSBuildSettings = msBuildSettings
         });
     }
@@ -119,7 +119,7 @@ Task("Push")
         Information($"Processing Push for DevExpress Version: {version}");
 
         var packageVersionInfo = CalculatePackageVersion(version);
-        var globPattern = $"{artifactsDir}/{packageNamePattern}{packageVersionInfo.Suffix}.{packageVersionInfo.Version}.nupkg";
+        var globPattern = $"{GetArtifactsDir(version)}/{packageNamePattern}{packageVersionInfo.Suffix}.{packageVersionInfo.Version}.nupkg";
         var packages = GetFiles(globPattern);
 
         if (!packages.Any())
@@ -152,6 +152,9 @@ Task("Push")
 
 RunTarget(target);
 
+
+// Public and private builds of the same DevExpress patch get the same package version, so a shared folder would let the public push pick up private packages.
+string GetArtifactsDir(string version) => $"{artifactsDir}/{version}";
 
 string GetNugetSource(string version)
 {
